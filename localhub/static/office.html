@@ -2,7 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6f5e">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>로컬허브 가상 사무실</title>
 <link rel="stylesheet" href="/static/office.css">
 </head>
@@ -13,7 +15,8 @@
 </header>
 <main>
   <section class="office-wrap">
-    <canvas id="office" width="1040" height="640"></canvas>
+    <p class="swipe-hint">← 사무실을 옆으로 밀어서 보세요 →</p>
+    <div class="canvas-scroll"><canvas id="office" width="1040" height="640"></canvas></div>
     <form id="mission-form">
       <input id="mission-input" type="text" autocomplete="off" placeholder="비서실장에게 내릴 임무를 입력하세요. 예) 다음 달 지역 농산물 축제 기획안과 홍보 문구를 만들어줘">
       <button type="submit">임무 지시</button>

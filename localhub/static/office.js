@@ -462,7 +462,9 @@
 
   // ---------- 서버 연결 ----------
   async function start() {
-    const info = await (await fetch("/api/info")).json();
+    const res = await fetch("/api/info");
+    if (res.status === 401) { location.reload(); return; }  // 로그인 만료 → 로그인 화면으로
+    const info = await res.json();
     document.getElementById("mode-badge").textContent = info.mode === "demo" ? "🎬 데모 모드" : "🟢 CLI 모드";
     const history = await (await fetch("/api/history")).json();
     history.forEach((ev) => {
@@ -494,6 +496,12 @@
     const data = await (await fetch("/api/new-session", { method: "POST" })).json();
     if (!data.ok) bubble(chief, data.error, 3000);
   });
+
+  // 핸드폰: 사무실 가운데(비서실장 자리)가 먼저 보이게
+  const scroller = document.querySelector(".canvas-scroll");
+  if (scroller && scroller.scrollWidth > scroller.clientWidth) {
+    scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) / 2;
+  }
 
   renderDepts();
   start();

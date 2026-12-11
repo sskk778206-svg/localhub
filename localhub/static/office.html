@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로컬허브 가상 사무실</title>
+<link rel="stylesheet" href="/static/office.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">LH</span><div><h1>로컬허브</h1><p>전시·컨벤션 · 여행 · 행사기획 · 조경 · 공공급식</p></div></div>
+  <div class="status"><span id="mode-badge" class="badge"></span><span id="busy-badge" class="badge idle">대기 중</span><span class="badge cost">💰 $<b id="cost">0.00</b></span></div>
+</header>
+<main>
+  <section class="office-wrap">
+    <canvas id="office" width="1040" height="640"></canvas>
+    <form id="mission-form">
+      <input id="mission-input" type="text" autocomplete="off" placeholder="비서실장에게 내릴 임무를 입력하세요. 예) 다음 달 지역 농산물 축제 기획안과 홍보 문구를 만들어줘">
+      <button type="submit">임무 지시</button>
+      <button type="button" id="new-session" class="ghost" title="비서실장이 이전 대화를 잊고 새로 시작합니다">새 세션</button>
+    </form>
+  </section>
+  <aside>
+    <div class="panel">
+      <h2>부서 현황</h2>
+      <ul id="dept-list"></ul>
+    </div>
+    <div class="panel grow">
+      <h2>업무 로그</h2>
+      <ol id="log"></ol>
+    </div>
+    <div class="panel">
+      <h2>결과 파일</h2>
+      <ul id="files"><li class="muted">아직 없습니다</li></ul>
+    </div>
+  </aside>
+</main>
+<script src="/static/office.js"></script>
+</body>
+</html>

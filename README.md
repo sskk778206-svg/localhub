@@ -172,3 +172,13 @@ localhub/
 │   └── static/             # 사무실 화면 (office.html/js/css)
 └── outputs/                # 결과 파일
 ```
+
+---
+
+## 📦 수발주관리 (suballju/)
+
+교육청 학교 월간 발주서 → 공급처 자동 지정 → 주차별 공급처 발주서 엑셀·메일 발송 프로그램입니다. AI 사무실과는 별개로 실행합니다.
+
+- 사무실 PC 정식판: `suballju\source\start_localhub.bat` 더블클릭 → `http://localhost:8000`
+- 브라우저 체험판: `cd suballju\site` 후 `python -m http.server 8080` → `http://localhost:8080`
+- 자세한 안내: [`suballju/README.md`](suballju/README.md)

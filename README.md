@@ -133,6 +133,22 @@ python run.py
 ### 시놀로지 NAS에서 돌리기 (고급)
 가능은 하지만 **권하지 않습니다.** 로컬허브는 파이썬 3.10 이상과 Claude Code(Node.js)가 필요합니다. 그런데 시놀로지 패키지 센터의 파이썬은 대부분 이보다 버전이 낮아서 그대로는 실행되지 않습니다. Container Manager(도커)로 직접 환경을 만들고 그 안에서 `claude` 로그인까지 해야 해서 개발 경험이 필요합니다. 처음에는 **Windows PC**로 쓰시는 걸 추천합니다.
 
+## 5. 회사 주소(ai.localhub.co.kr)로 쓰기 (Cloudflare 터널)
+
+테일스케일 앱 없이 **어느 기기에서나** `https://ai.localhub.co.kr` 로 접속합니다. 사무실은 여전히 **이 PC에서** 돌아가므로 PC가 켜져 있어야 합니다.
+
+### 처음 한 번
+1. https://dash.cloudflare.com 에 가입하고 **Add a domain**에서 `localhub.co.kr`을 추가합니다(Free 요금제).
+2. Cloudflare가 알려주는 **네임서버 2개**를 도메인을 산 곳(가비아·후이즈 등)의 네임서버 설정에 넣습니다. 반영까지 몇 분~몇 시간 걸립니다. 기존 홈페이지(www) 기록은 Cloudflare가 자동으로 가져오니, 목록에 www가 있는지 확인하세요.
+3. 로컬허브 폴더에서 **`setup-ai-domain.bat`을 두 번 클릭**합니다. 브라우저가 열리면 `localhub.co.kr`을 고르고 **Authorize**를 누릅니다.
+
+### 켜기 (사용할 때마다)
+- **`start-ai-web.bat`을 두 번 클릭**합니다. 창 두 개(사무실, 터널)가 뜨면 둘 다 켜 둡니다.
+- 사무실 창에 나온 **12자리 비밀번호**로 로그인합니다. 5번 틀리면 15분 잠깁니다.
+- 비밀번호는 `.localhub_password_web` 파일에 저장됩니다. 바꾸려면 이 파일을 지우고 다시 켜세요.
+
+> 이 주소는 인터넷 누구나 들어올 수 있는 문 앞까지 열립니다. 비밀번호를 아는 사람은 내 Claude 사용량으로 일을 시킬 수 있으니 절대 공유하지 마세요.
+
 ## 화면에서 보이는 것
 
 | 화면 | 의미 |
@@ -162,6 +178,8 @@ localhub/
 ├── install.bat             # Windows: 처음 한 번 설치
 ├── start.bat               # Windows: 이 컴퓨터에서만 열기
 ├── start-phone.bat         # Windows: 핸드폰에서도 접속 가능하게 열기
+├── setup-ai-domain.bat     # Windows: ai.localhub.co.kr 연결 준비 (처음 한 번)
+├── start-ai-web.bat        # Windows: ai.localhub.co.kr 로 열기
 ├── localhub/
 │   ├── config.py           # 회사 소개, 부서, 모델, 예산
 │   ├── prompts.py          # 비서실장·에이전시 역할 지침

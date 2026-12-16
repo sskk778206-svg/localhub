@@ -60,6 +60,23 @@ def saved_password() -> str:
     return value
 
 
+WEB_PASSWORD_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".localhub_password_web")
+
+
+def saved_web_password() -> str:
+    """인터넷 주소(ai.localhub.co.kr)용 비밀번호. 영문·숫자 12자리로 길게 만들어 따로 저장합니다."""
+    if os.path.exists(WEB_PASSWORD_FILE):
+        with open(WEB_PASSWORD_FILE, encoding="utf-8") as f:
+            value = f.read().strip()
+        if len(value) >= 12:
+            return value
+    alphabet = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    value = "".join(secrets.choice(alphabet) for _ in range(12))
+    with open(WEB_PASSWORD_FILE, "w", encoding="utf-8") as f:
+        f.write(value)
+    return value
+
+
 SAMPLE_MISSION = "다음 달 지역 농산물 축제 행사 기획안과 홍보 문구, 참가 신청 페이지를 만들어줘"
 
 
@@ -74,11 +91,16 @@ def main() -> None:
                     help="핸드폰 등 다른 기기(테일스케일)에서도 접속 가능하게 열기. 비밀번호가 필요해짐")
     ap.add_argument("--password", default=os.environ.get("LOCALHUB_PASSWORD"),
                     help="--phone 접속 비밀번호 (없으면 6자리 숫자를 만들어 .localhub_password 에 저장)")
+    ap.add_argument("--web", action="store_true",
+                    help="인터넷 주소(Cloudflare 터널, ai.localhub.co.kr)로 접속받기. 12자리 비밀번호 필요")
     args = ap.parse_args()
 
     password = None
     host = "127.0.0.1"  # 기본: 이 컴퓨터에서만 접속
-    if args.phone:
+    if args.web:
+        # 터널은 이 컴퓨터 안에서 접속하므로 127.0.0.1에만 열고, 긴 비밀번호를 겁니다.
+        password = args.password if args.password and len(args.password) >= 12 else saved_web_password()
+    elif args.phone:
         host = "0.0.0.0"
         password = args.password or saved_password()
 
@@ -95,7 +117,14 @@ def main() -> None:
 
     url = f"http://127.0.0.1:{args.port}"
     print(f"🏢 로컬허브 사무실이 열렸습니다: {url}  ({'데모' if mode == 'demo' else 'Claude Code CLI'} 모드)")
-    if args.phone:
+    if args.web:
+        print("\n🌐 인터넷 주소로 접속하기 (터널 창도 켜져 있어야 합니다)")
+        print("   주소: https://ai.localhub.co.kr")
+        print(f"   비밀번호: {password}")
+        print("   비밀번호를 5번 틀리면 15분 동안 잠깁니다.\n")
+        if not args.no_browser:
+            threading.Timer(1.0, lambda: webbrowser.open(f"{url}/login?key={password}")).start()
+    elif args.phone:
         ts = tailscale_ip()
         print("\n📱 핸드폰에서 접속하기")
         if ts:

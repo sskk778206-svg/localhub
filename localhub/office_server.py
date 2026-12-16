@@ -3,6 +3,8 @@
 import asyncio
 import hmac
 import json
+import time
+from urllib.parse import parse_qs
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
@@ -28,8 +30,8 @@ form{background:#fffdf8;border:1px solid #e2ddd1;border-radius:16px;padding:28px
 font-weight:800;margin:0 auto 12px}input{width:100%;box-sizing:border-box;font-size:20px;padding:12px;border-radius:10px;
 border:1px solid #e2ddd1;text-align:center;letter-spacing:4px;margin:14px 0}button{width:100%;font-size:17px;padding:12px;
 border:0;border-radius:10px;background:#2f6f5e;color:#fff;font-weight:600}p{color:#b3261e;font-size:14px;margin:0}</style>
-</head><body><form method="get" action="/login"><div class="logo">LH</div><h2 style="margin:0">로컬허브 사무실</h2>
-<input name="key" type="password" inputmode="numeric" autocomplete="current-password" placeholder="비밀번호" autofocus>
+</head><body><form method="post" action="/login"><div class="logo">LH</div><h2 style="margin:0">로컬허브 사무실</h2>
+<input name="key" type="password" autocomplete="current-password" placeholder="비밀번호" autofocus>
 <button>입장</button>__ERROR__</form></body></html>"""
 
 
@@ -50,13 +52,43 @@ def create_app(bus: OfficeBus, engine, mode: str, password: str | None = None) -
             return HTMLResponse(LOGIN_PAGE.replace("__ERROR__", ""))
         return JSONResponse({"ok": False, "error": "로그인이 필요합니다."}, status_code=401)
 
-    @app.get("/login")
-    def login(key: str = ""):
-        if password and hmac.compare_digest(key, password):
+    # 비밀번호 자동 대입 막기: 접속 주소(IP)마다 5번 틀리면 15분 잠금,
+    # 전체로 1시간에 30번 틀리면 1시간 동안 로그인을 모두 막습니다.
+    fails: dict[str, list[float]] = {}
+    all_fails: list[float] = []
+
+    def client_ip(request: Request) -> str:
+        return request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "?")
+
+    def locked(ip: str, now: float) -> bool:
+        fails[ip] = [t for t in fails.get(ip, []) if now - t < 15 * 60]
+        all_fails[:] = [t for t in all_fails if now - t < 60 * 60]
+        return len(fails[ip]) >= 5 or len(all_fails) >= 30
+
+    def check_login(request: Request, key: str):
+        now = time.time()
+        ip = client_ip(request)
+        if locked(ip, now):
+            return HTMLResponse(LOGIN_PAGE.replace(
+                "__ERROR__", "<p>비밀번호를 여러 번 틀려 잠시 잠겼습니다. 15분~1시간 뒤 다시 시도하세요.</p>"), status_code=429)
+        if password and key and hmac.compare_digest(key, password):
+            fails.pop(ip, None)
             resp = RedirectResponse("/", status_code=303)
-            resp.set_cookie(COOKIE, password, max_age=60 * 60 * 24 * 30, httponly=True, samesite="strict")
+            https = request.headers.get("x-forwarded-proto") == "https" or request.url.scheme == "https"
+            resp.set_cookie(COOKIE, password, max_age=60 * 60 * 24 * 30, httponly=True, samesite="strict", secure=https)
             return resp
+        fails.setdefault(ip, []).append(now)
+        all_fails.append(now)
         return HTMLResponse(LOGIN_PAGE.replace("__ERROR__", "<p>비밀번호가 맞지 않습니다.</p>"), status_code=401)
+
+    @app.get("/login")
+    def login_get(request: Request, key: str = ""):
+        return check_login(request, key)
+
+    @app.post("/login")
+    async def login_post(request: Request):
+        body = (await request.body())[:4096].decode("utf-8", "ignore")
+        return check_login(request, parse_qs(body).get("key", [""])[0])
     OUTPUTS_DIR.mkdir(exist_ok=True)
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
     app.mount("/outputs", StaticFiles(directory=OUTPUTS_DIR), name="outputs")

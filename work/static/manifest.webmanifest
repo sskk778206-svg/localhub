@@ -1,0 +1,2 @@
+{"name":"로컬허브 워크","short_name":"로컬허브워크","start_url":"/","display":"standalone","background_color":"#f4f6f5","theme_color":"#1f6f4a","lang":"ko",
+"icons":[{"src":"/static/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/static/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
